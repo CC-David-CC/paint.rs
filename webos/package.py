@@ -17,7 +17,7 @@ if subprocess.check_output(['git','-C',root,'status','--porcelain','--untracked-
     raise SystemExit('Build the selected clean source commit first.')
 if not list(site.glob('paintrs-*_bg.wasm.gz')):
     raise SystemExit('Run tools/web-dist.sh first.')
-shutil.copytree(site, dest, ignore=shutil.ignore_patterns('_headers'))
+shutil.copytree(site, dest, ignore=shutil.ignore_patterns('_headers', '.cargo_vcs_info.json'))
 html = dest / 'index.html'
 source = html.read_text()
 def external(match):
@@ -34,6 +34,9 @@ if (dest/'index.html.gz').exists():
 files=[]
 for entry in sorted(dest.rglob('*')):
     if entry.is_file():
+        if not all(re.fullmatch(r'[A-Za-z0-9_@+-][A-Za-z0-9_@+.\-]*', part)
+                   for part in entry.relative_to(dest).parts):
+            raise SystemExit(f'Unsupported public asset path: {entry.relative_to(dest)}')
         files.append({'path':entry.relative_to(dest).as_posix(),'bytes':entry.stat().st_size,
                       'sha256':sha256(entry.read_bytes()).hexdigest()})
 def git(ref):

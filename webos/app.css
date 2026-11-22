@@ -1,6 +1,9 @@
-.paint-rs { display:flex; flex-direction:column; min-width:0; min-height:0; height:100%; overflow:hidden; background:#303033; color:white; }
+.paint-rs { container-type:inline-size; display:flex; flex-direction:column; min-width:0; min-height:0; height:100%; overflow:hidden; background:#303033; color:white; }
 .paint-rs iframe { flex:1; width:100%; min-height:0; border:0; background:#303033; }
 .paint-rs-files { display:flex; align-items:center; gap:4px; min-height:32px; padding:2px 6px; font:14px system-ui,sans-serif; }
 .paint-rs-files button { font:inherit; color:inherit; background:#44454a; padding:4px 9px; border:1px solid #777982; border-radius:3px; }
 .paint-rs-files span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 @media(pointer:coarse){ .paint-rs-files button { min-height:40px; } }
+
+.paint-rs-compact { display:none; }
+@container(max-width:640px){ .paint-rs-compact { display:inline-block; } }

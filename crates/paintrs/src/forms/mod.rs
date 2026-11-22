@@ -71,6 +71,8 @@ pub struct Forms {
     pressed: Option<usize>,
     /// `FormRegistry.register` ran (the saved states are restored on the first frame).
     registered: bool,
+    /// Desktop palette visibility while a compact workspace is active.
+    desktop_visibility: Option<[bool; 4]>,
     /// Created, opened, closed or reset since the last save.
     toggled: [bool; 4],
 }
@@ -102,6 +104,7 @@ impl Default for Forms {
             stack: [0, 1, 2, 3],
             pressed: None,
             registered: false,
+            desktop_visibility: None,
             toggled: [false; 4],
         }
     }
@@ -213,6 +216,9 @@ impl Forms {
     /// `saveState` of window `i` into `windows.<id>` (merged into what is stored; paintdotjs's
     /// anchors give way to the description, `floating-windows.md` §5.4).
     fn persist(&self, i: usize, settings: &mut AppSettings) -> bool {
+        if self.desktop_visibility.is_some() {
+            return false;
+        }
         let w = &self.windows[i];
         let path = format!("windows.{}", w.id);
         let mut merged = settings.get(&path).clone();
@@ -275,6 +281,20 @@ impl Forms {
     ) -> FormsOutput {
         if !self.registered {
             self.register(settings);
+        }
+        // Leave the tools available on a narrow canvas. The native Window menu can
+        // still open individual palettes, and widening restores the desktop layout.
+        if input.client.x < 640.0 {
+            if self.desktop_visibility.is_none() {
+                self.desktop_visibility = Some(std::array::from_fn(|i| self.windows[i].visible));
+                for form in [FormId::History, FormId::Layers, FormId::Colors] {
+                    self.windows[index(form)].visible = false;
+                }
+            }
+        } else if let Some(visible) = self.desktop_visibility.take() {
+            for (window, show) in self.windows.iter_mut().zip(visible) {
+                window.visible = show;
+            }
         }
         let mut out = FormsOutput::default();
         let ctx = ui.ctx().clone();

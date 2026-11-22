@@ -522,6 +522,9 @@ pub fn install_services(runner: &eframe::WebRunner) -> Result<(), wasm_bindgen::
                         .app
                         .ui_requests
                         .push(pdn_core::action::UiRequest::SaveAs),
+                    Some("addLayer") if !app.shell.dialogs.is_open() => {
+                        pdn_core::action::perform(&mut app.app, "menu.layers.add.new.layer");
+                    }
                     Some("query") => {
                         if let Some(active) = app.app.active_ws() {
                             for (key, value) in [

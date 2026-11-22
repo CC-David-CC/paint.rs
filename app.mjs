@@ -51,10 +51,12 @@ export function mount(host) {
     b.disabled = true;
     b.addEventListener('click', () => { check(); command(action); frame.focus(); }, {signal});
     toolbar.append(b); buttons.push(b);
+    return b;
   }
   button('Open', 'open');
   button('Save', 'save');
   button('Save as', 'saveAs');
+  button('Add layer', 'addLayer').className = 'paint-rs-compact';
   toolbar.append(status);
   element.append(style, toolbar, frame);
 

@@ -474,6 +474,77 @@ pub fn install_services(runner: &eframe::WebRunner) -> Result<(), wasm_bindgen::
             }
         },
     )?;
+    #[wasm_bindgen::prelude::wasm_bindgen(module = "/src/platform/web_files.js")]
+    extern "C" {
+        #[wasm_bindgen::prelude::wasm_bindgen(js_name = attachWorkspace)]
+        fn attach_workspace() -> bool;
+    }
+    if attach_workspace() {
+        runner.add_event_listener(
+            window.as_ref(),
+            "paint-workspace-command",
+            |event: web_sys::CustomEvent, runner| {
+                use js_sys::Reflect;
+                use wasm_bindgen::{JsCast, JsValue};
+                let detail = event.detail();
+                let action = Reflect::get(&detail, &"action".into())
+                    .ok()
+                    .and_then(|v| v.as_string());
+                let ctx = runner.egui_ctx().clone();
+                let app = runner.app_mut::<crate::PaintApp>();
+                match action.as_deref() {
+                    Some("opened") => {
+                        let Ok(handle) = Reflect::get(&detail, &"handle".into()) else {
+                            return;
+                        };
+                        let Some(name) = Reflect::get(&handle, &"name".into())
+                            .ok()
+                            .and_then(|v| v.as_string())
+                        else {
+                            return;
+                        };
+                        let mut file = super::files::PickedFile::snapshot(name, vec![]);
+                        file.handle = Some(handle.unchecked_into());
+                        super::files::open_files(
+                            vec![file],
+                            false,
+                            &mut app.app,
+                            &mut app.settings,
+                            &mut app.shell.settings_changed,
+                        );
+                    }
+                    Some("open") => app
+                        .app
+                        .ui_requests
+                        .push(pdn_core::action::UiRequest::OpenFile),
+                    Some("save") => app.app.ui_requests.push(pdn_core::action::UiRequest::Save),
+                    Some("saveAs") => app
+                        .app
+                        .ui_requests
+                        .push(pdn_core::action::UiRequest::SaveAs),
+                    Some("query") => {
+                        if let Some(active) = app.app.active_ws() {
+                            for (key, value) in [
+                                ("width", active.document.width as f64),
+                                ("height", active.document.height as f64),
+                                ("layers", active.document.layers.size() as f64),
+                            ] {
+                                let _ =
+                                    Reflect::set(&detail, &key.into(), &JsValue::from_f64(value));
+                            }
+                        }
+                        let dirty = app.app.documents.iter().any(|w| w.dirty);
+                        let busy = super::files::busy() || app.shell.dialogs.is_open();
+                        let _ = Reflect::set(&detail, &"dirty".into(), &JsValue::from_bool(dirty));
+                        let _ = Reflect::set(&detail, &"busy".into(), &JsValue::from_bool(busy));
+                    }
+                    _ => return,
+                }
+                ctx.request_repaint();
+            },
+        )?;
+        window.dispatch_event(&web_sys::Event::new("paint-workspace-ready")?)?;
+    }
     Ok(())
 }
 

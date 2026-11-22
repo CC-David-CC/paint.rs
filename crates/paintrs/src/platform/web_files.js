@@ -1,5 +1,10 @@
 // Port of DocumentIO file dialogs/print; R113 distinguishes downloads from confirmed saves.
-export const hasActivation = () => globalThis.navigator?.userActivation?.isActive ?? true;
+// A WebOS host picks revision-bound workspace files without using the browser's device picker.
+export const hasActivation = () => Boolean(window.paintWorkspace) || (globalThis.navigator?.userActivation?.isActive ?? true);
+export function attachWorkspace() {
+    window.frameElement?.dispatchEvent(new Event('paint-workspace-attach'));
+    return Boolean(window.paintWorkspace);
+}
 const activationError = () => Object.assign(new Error('ACTIVATION_REQUIRED'), {name:'ActivationRequired'});
 function fileInput(multiple, accept, directory=false) {
     return new Promise(resolve => {
@@ -11,6 +16,7 @@ function fileInput(multiple, accept, directory=false) {
     });
 }
 export function chooseOpen(multiple,accept,allFiles=false) {
+    if (window.paintWorkspace) return window.paintWorkspace.open({multiple,accept});
     if (!hasActivation()) return Promise.reject(activationError());
     if (typeof window.showOpenFilePicker !== 'function') return fileInput(multiple,accept);
     // R156 (BB27): an explicit ordered filter with All files; older callers keep {multiple}.
@@ -21,6 +27,7 @@ export function chooseOpen(multiple,accept,allFiles=false) {
         .catch(error=>{if(error.name==='AbortError')return [];if(['SecurityError','NotAllowedError'].includes(error.name))return fileInput(multiple,accept);throw error;});
 }
 export function chooseSave(name,description,extensions,types=null) {
+    if (window.paintWorkspace) return window.paintWorkspace.save({name,description,extensions,types});
     if (!hasActivation()) return Promise.reject(activationError());
     if(typeof window.showSaveFilePicker!=='function')return Promise.resolve({name,handle:null});
     let promise;

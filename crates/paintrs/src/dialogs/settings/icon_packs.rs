@@ -4,7 +4,7 @@ use crate::{
     assets::Assets,
     icon_pack::IconPackId,
     kit::{
-        img, inputs, px,
+        img, px,
         scroll::{Scrollbar, THICKNESS},
         text::{self, FontSpec},
     },
@@ -114,37 +114,40 @@ pub fn show(e: &mut EntryUi) {
     e.y = y + 34.;
     let drop = w::drop_zone(e, "Drop an icon-pack ZIP here", "asset-drop", ready);
     let t = theme::current(e.ui.ctx());
-    let label = "Learn how to create your own icon pack";
-    let link = Rect::from_min_size(
-        Pos2::new(e.rect.min.x, e.y),
-        Vec2::new(text::css_width(label, DIALOG_FONT_SIZE), 15.),
-    );
-    let response = e.ui.interact(
-        link,
-        e.ui.scope_id().with("pack-documentation"),
-        Sense::click(),
-    );
-    e.ui.ctx().accesskit_node_builder(response.id, |n| {
-        n.set_role(egui::accesskit::Role::Link);
-        n.set_label(label);
-    });
-    text::draw(
-        e.ui.painter(),
-        link.min,
-        label,
-        FontSpec::new(DIALOG_FONT_SIZE),
-        if response.hovered() {
-            t.link_hover
-        } else {
-            t.link
-        },
-    );
-    if response.clicked() || inputs::button_activated(e.ui, &response) {
-        e.ui.ctx().open_url(egui::OpenUrl::new_tab(
-            "https://github.com/LabyStudio/paintdotjs/blob/master/docs/asset-packs.md",
-        ));
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let label = "Learn how to create your own icon pack";
+        let link = Rect::from_min_size(
+            Pos2::new(e.rect.min.x, e.y),
+            Vec2::new(text::css_width(label, DIALOG_FONT_SIZE), 15.),
+        );
+        let response = e.ui.interact(
+            link,
+            e.ui.scope_id().with("pack-documentation"),
+            Sense::click(),
+        );
+        e.ui.ctx().accesskit_node_builder(response.id, |n| {
+            n.set_role(egui::accesskit::Role::Link);
+            n.set_label(label);
+        });
+        text::draw(
+            e.ui.painter(),
+            link.min,
+            label,
+            FontSpec::new(DIALOG_FONT_SIZE),
+            if response.hovered() {
+                t.link_hover
+            } else {
+                t.link
+            },
+        );
+        if response.clicked() || crate::kit::inputs::button_activated(e.ui, &response) {
+            e.ui.ctx().open_url(egui::OpenUrl::new_tab(
+                "https://github.com/LabyStudio/paintdotjs/blob/master/docs/asset-packs.md",
+            ));
+        }
+        e.y += 25.;
     }
-    e.y += 25.;
     w::section(e, "Installed icon packs", 5.);
     let list = Rect::from_min_max(
         Pos2::new(e.rect.min.x, e.y),

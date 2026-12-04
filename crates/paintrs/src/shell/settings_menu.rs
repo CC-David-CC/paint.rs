@@ -68,6 +68,9 @@ fn form_open(settings: &AppSettings, form: &str) -> bool {
 /// `HelpMenu` entries (`new DropEntry(id, ...)`; Plugins has no callback, so it is disabled).
 pub fn help_entries() -> Vec<MenuEntry> {
     use MenuEntry::{Action as A, Separator as S};
+    if cfg!(target_arch = "wasm32") {
+        return vec![A("menu.help.about")];
+    }
     vec![
         A("menu.help.helpTopics"),
         A("menu.help.pdnWebsite"),

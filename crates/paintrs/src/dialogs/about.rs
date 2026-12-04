@@ -390,13 +390,17 @@ fn draw_wordmark(ui: &Ui, top_left: Pos2, color: Color32) {
 /// The credits paragraph's runs.
 fn credits<'a>(theme: &theme::Theme) -> Vec<(Run<'a>, Option<&'a str>)> {
     let text = theme.menu_item_text;
+    let author = |name, url| {
+        if cfg!(target_arch = "wasm32") {
+            (plain(name, text), None)
+        } else {
+            (link(name, theme), Some(url))
+        }
+    };
     let mut runs = vec![
         (bold("Credits: ", text), None),
         (plain("Paint.NET was created by ", text), None),
-        (
-            link("Rick Brewster", theme),
-            Some("https://www.getpaint.net/"),
-        ),
+        author("Rick Brewster", "https://www.getpaint.net/"),
     ];
     let (port, unofficial) = (
         ". All credit for the original application, its design, concepts, and behavior belongs \
@@ -408,10 +412,7 @@ fn credits<'a>(theme: &theme::Theme) -> Vec<(Run<'a>, Option<&'a str>)> {
     );
     runs.extend([
         (plain(port, text), None),
-        (
-            link("LabyStudio", theme),
-            Some("https://github.com/LabyStudio"),
-        ),
+        author("LabyStudio", "https://github.com/LabyStudio"),
         (plain(unofficial, text), None),
     ]);
     runs

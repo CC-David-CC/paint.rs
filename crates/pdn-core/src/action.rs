@@ -1175,6 +1175,7 @@ pub static ACTIONS: &[ActionDef] = &[
         None,
         "General",
     ),
+    #[cfg(not(target_arch = "wasm32"))]
     d(
         "menu.help.helpTopics",
         Some("menu.help.helpTopics.text"),
@@ -1182,6 +1183,7 @@ pub static ACTIONS: &[ActionDef] = &[
         Some("F1"),
         "Help",
     ),
+    #[cfg(not(target_arch = "wasm32"))]
     d(
         "menu.help.pdnWebsite",
         Some("menu.help.pdnWebsite.text"),
@@ -1189,6 +1191,7 @@ pub static ACTIONS: &[ActionDef] = &[
         None,
         "Help",
     ),
+    #[cfg(not(target_arch = "wasm32"))]
     d(
         "menu.help.pdnSearch",
         Some("menu.help.pdnSearch.text"),
@@ -1196,6 +1199,7 @@ pub static ACTIONS: &[ActionDef] = &[
         None,
         "Help",
     ),
+    #[cfg(not(target_arch = "wasm32"))]
     d(
         "menu.help.donate",
         Some("menu.help.donate.text"),
@@ -1203,6 +1207,7 @@ pub static ACTIONS: &[ActionDef] = &[
         None,
         "Help",
     ),
+    #[cfg(not(target_arch = "wasm32"))]
     d(
         "menu.help.forum",
         Some("menu.help.forum.text"),
@@ -1210,6 +1215,7 @@ pub static ACTIONS: &[ActionDef] = &[
         None,
         "Help",
     ),
+    #[cfg(not(target_arch = "wasm32"))]
     d(
         "menu.help.tutorials",
         Some("menu.help.tutorials.text"),
@@ -1217,6 +1223,7 @@ pub static ACTIONS: &[ActionDef] = &[
         None,
         "Help",
     ),
+    #[cfg(not(target_arch = "wasm32"))]
     d(
         "menu.help.sendFeedback",
         Some("menu.help.sendFeedback.text"),
